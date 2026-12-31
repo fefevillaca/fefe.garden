@@ -49,7 +49,7 @@ button:active { transform: translateY(1px); } button:disabled { opacity: .6; }
 const $ = s => document.querySelector(s), NUVEM = 'https://guiche-da-festa.vercel.app/api/guiche'
 const lembra = { ler: k => { try { return localStorage.getItem('guiche.' + k) ?? '' } catch { return '' } }, por: (k, v) => { try { localStorage.setItem('guiche.' + k, v) } catch {} } }
 $('#n').value = lembra.ler('nome'); $('#t').value = lembra.ler('texto')          // se a internet cair, o que foi escrito continua ali
-$('#n').oninput = () => lembra.por('nome', $('#n').value); $('#t').oninput = () => lembra.por('texto', $('#t').value)
+$('#n').oninput = () => { lembra.por('nome', $('#n').value); $('#erro').textContent = '' }; $('#t').oninput = () => { lembra.por('texto', $('#t').value); $('#erro').textContent = '' }
 const falta = (campo, m) => { $('#erro').textContent = m; campo?.focus() }
 $('#f').onsubmit = async e => {
   e.preventDefault(); const nome = $('#n').value.trim(), texto = $('#t').value.trim(); $('#erro').textContent = ''
