@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#000000">
+<title>make a wish — fefê villaça</title>
+<meta name="description" content="Escreva um desejo para 2027 e veja ele correr com os outros. Write a wish for 2027 and watch it join the others.">
+<meta property="og:title" content="make a wish">
+<meta property="og:description" content="Um desejo para 2027, escrito à mão com os de todo mundo.">
+<meta property="og:image" content="https://fefe.garden/wish/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fontes/MrsSaintDelafield.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=1798729646">
+</head>
+<body>
+<canvas id="tela" aria-hidden="true"></canvas>
+<a class="voltar" href="/">← back</a>
+<form id="f" novalidate>
+  <textarea id="t" rows="1" enterkeyhint="send" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+  <div class="pe"><span id="aviso" role="status"></span><button id="b" hidden></button></div>
+</form>
+<section id="feito" aria-live="polite"><p id="obrigado"></p><button type="button" id="outro"></button></section>
+<script type="module" src="wish.js?v=1798729646"></script>
+</body>
+</html>

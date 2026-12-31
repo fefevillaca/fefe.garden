@@ -79,5 +79,21 @@ window.PLANETOIDES = [
       "cy": 0.4998,
       "d": 0.7977
     }
+  },
+  {
+    "id": "wish",
+    "rotulo": "make a wish",
+    "destino": "/wish",
+    "arquivo": "pecas/wish.webp?v=1798729325",
+    "tom": [
+      226,
+      203,
+      190
+    ],
+    "corpo": {
+      "cx": 0.5026,
+      "cy": 0.4996,
+      "d": 0.7098
+    }
   }
 ];
