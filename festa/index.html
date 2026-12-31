@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deposite sua playlist neste guichê</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#193840">
+<meta property="og:title" content="Deposite sua playlist neste guichê">
+<meta property="og:description" content="A jukebox do Réveillon">
+<meta property="og:image" content="https://fefe.garden/festa/guiche.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&display=swap">
+<style>
+:root { --claro: #d3dcda; --creme: #eef0ea; --ambar: #ffb35c; --borda: #6f8082; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
+html { background: #0e2126; -webkit-text-size-adjust: 100%; }
+body { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)); color: var(--claro); font: 400 17px/1.4 Archivo, system-ui, sans-serif; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23a)' opacity='.16'/%3E%3C/svg%3E"), linear-gradient(180deg, #193840, #122a30 60%, #0e2126); -webkit-tap-highlight-color: transparent; }
+main { width: 100%; max-width: 460px; margin: 0 auto; }
+h1 { font-size: 29px; font-weight: 600; line-height: 1.15; color: var(--creme); text-wrap: balance; margin-bottom: 26px; }
+/* a fenda e o papel que sai dela: é nele que a pessoa cola a playlist */
+.fenda { position: relative; z-index: 2; height: 20px; border-radius: 3px; background: #030606; box-shadow: 0 0 0 1px var(--borda), inset 0 4px 6px #000; }
+.boca { overflow: hidden; margin: -10px 16px 0; position: relative; z-index: 3; }
+textarea { display: block; width: 100%; height: 190px; resize: none; border: 0; border-radius: 0 0 2px 2px; padding: 26px 18px 16px; background: linear-gradient(180deg, #6d675c, #e9e4d8 12px); color: #22221e; font: 500 17px/1.45 Archivo, sans-serif; outline: 0; transition: transform .7s cubic-bezier(.5,0,.3,1); }
+textarea::placeholder { color: #67645a; opacity: 1; } .foi textarea { transform: translateY(-101%); }
+label { display: block; margin: 24px 0 8px; font-weight: 500; color: var(--creme); }
+.par { display: flex; gap: 14px; }
+input { flex: 1; min-width: 0; height: 54px; padding: 0 16px; border: 0; border-radius: 5px; background: #070b0b; box-shadow: 0 0 0 1px var(--borda), inset 0 2px 8px #000; color: var(--ambar); font: 500 18px Archivo, sans-serif; outline: 0; }
+input:focus, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--ambar); outline-offset: 3px; } textarea:focus-visible { outline-offset: -3px; }
+button { height: 54px; padding: 0 24px; border: 0; border-radius: 4px; font: 600 17px Archivo, sans-serif; color: #132428; cursor: pointer; background: linear-gradient(180deg, #d5dad8, #b3bcbb 55%, #9ba6a6); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 0 #ff6a0a, 0 0 0 1px #071012, 0 3px 5px 1px rgba(0,0,0,.35); touch-action: manipulation; }
+button:active { transform: translateY(1px); } button:disabled { opacity: .6; }
+#erro { min-height: 1.4em; margin-top: 14px; color: #ffc48a; font-weight: 500; }
+#visor { margin: 14px 0 22px; padding: 20px 20px 18px; border-radius: 5px; background: #070b0b; box-shadow: 0 0 0 1px var(--borda), inset 0 2px 8px #000; color: var(--ambar); font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { textarea { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deposite sua playlist neste guichê</h1>
+  <form id="f" novalidate>
+    <div class="fenda"></div>
+    <div class="boca"><textarea id="t" maxlength="40000" aria-label="Sua playlist" placeholder="Cola o link do Spotify ou do YouTube, ou escreve o nome das músicas"></textarea></div>
+    <div id="campos"><label for="n">Seu nome</label><div class="par"><input id="n" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false"><button id="b">Depositar</button></div></div>
+    <p id="erro" role="alert"></p>
+  </form>
+  <div id="ok" role="status" hidden><p id="visor"></p><button type="button" id="mais">Depositar outra</button></div>
+</main>
+<script>
+const $ = s => document.querySelector(s), NUVEM = 'https://guiche-da-festa.vercel.app/api/guiche'
+const lembra = { ler: k => { try { return localStorage.getItem('guiche.' + k) ?? '' } catch { return '' } }, por: (k, v) => { try { localStorage.setItem('guiche.' + k, v) } catch {} } }
+$('#n').value = lembra.ler('nome'); $('#t').value = lembra.ler('texto')          // se a internet cair, o que foi escrito continua ali
+$('#n').oninput = () => lembra.por('nome', $('#n').value); $('#t').oninput = () => lembra.por('texto', $('#t').value)
+const falta = (campo, m) => { $('#erro').textContent = m; campo?.focus() }
+$('#f').onsubmit = async e => {
+  e.preventDefault(); const nome = $('#n').value.trim(), texto = $('#t').value.trim(); $('#erro').textContent = ''
+  if (texto.length < 3) return falta($('#t'), 'Cola o link ou escreve as músicas.')
+  const links = texto.match(/https?:\/\/\S+/g) ?? [], leio = links.filter(l => /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|open\.spotify\.com|spotify\.link)\//i.test(l))
+  if (links.length && !leio.length && !/[\p{L}]{3}/u.test(texto.replace(/https?:\/\/\S+/g, ''))) return falta($('#t'), 'Esse link eu não consigo ler. Manda um do Spotify ou do YouTube, ou escreve as músicas.')
+  if (nome.length < 2) return falta($('#n'), 'Escreve seu nome.')
+  $('#b').disabled = true; $('#b').textContent = 'Depositando'
+  try {
+    const r = await fetch(NUVEM, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome, texto }), signal: AbortSignal.timeout?.(20000) }), d = await r.json().catch(() => ({}))
+    if (!d.ok) throw new Error(d.erro || 'Não guardou. Tenta de novo.')
+    lembra.por('texto', ''); document.activeElement?.blur(); $('#f').classList.add('foi'); await new Promise(s => setTimeout(s, 750))
+    $('#f').hidden = true; $('#visor').textContent = `Recebido, ${nome}`; $('#ok').hidden = false; $('#mais').focus({ preventScroll: true })
+  } catch (e) { falta(null, e instanceof TypeError || e.name === 'TimeoutError' ? 'A internet falhou. Tenta de novo.' : e.message) }
+  $('#b').disabled = false; $('#b').textContent = 'Depositar'
+}
+$('#mais').onclick = () => { $('#t').value = ''; $('#f').classList.remove('foi'); $('#f').hidden = false; $('#ok').hidden = true; $('#t').focus() }
+</script>
+</body>
+</html>
