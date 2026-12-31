@@ -290,7 +290,7 @@ function irPara(i) {
 // As páginas que já estão no ar. Destino fora daqui ainda só avisa. Quando
 // todas existirem, isto some e cada planetoide pode nascer como <a href>, que
 // é o certo pra link (abrir em nova aba, colar, indexar).
-const NO_AR = new Set(["/who-am-i", "/what-i-do", "/what-i-did", "/notes", "/vibecoding"]);
+const NO_AR = new Set(["/who-am-i", "/what-i-do", "/what-i-did", "/notes", "/vibecoding", "/wish"]);
 
 function entrar(i) {
   const p = PECAS[i];
