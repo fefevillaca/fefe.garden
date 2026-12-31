@@ -96,5 +96,12 @@ window.criarOnda = (caixa, { hora, nome, tocar, escolher }) => {
     sugerir(t) { if (mira && !dedo) { por(t); focar(mira.t) } },
     soltar() { mira = null; bola.remove(); caixa.classList.remove('mirando'); sujo = true },
     mexeu: () => !!dedo, focar, apagar,
+    // a vibe daquele horário, na mesma cor da onda, e as músicas que estão em volta dele
+    clima(t) {
+      const e = energia(t), d = document.createElement('div'), luz = document.createElement('div'); d.className = 'clima'; luz.setAttribute('role', 'img'); luz.ariaLabel = `Vibe ${Math.round(e)} de 10`
+      for (let i = 0; i < 20; i++) { const x = document.createElement('i'), f = i / 19; if (i / 2 < e) x.style.background = f < .3 ? '#1d6a70' : f < .5 ? '#b8441a' : f < .8 ? '#ff7a22' : '#ffb35c'; luz.append(x) }
+      d.append('acalma', luz, 'ferve'); return d
+    },
+    vizinhas: t => [...E.pedidos, ...E.dj.map(m => ({ n: 'd' + m.t, video: m.v, titulo: m.n, artista: m.a, t: m.t, dono: null }))].filter(m => m.t ?? m.lugar).sort((a, b) => Math.abs((a.t ?? a.lugar) - t) - Math.abs((b.t ?? b.lugar) - t)).slice(0, 3).sort((a, b) => (a.t ?? a.lugar) - (b.t ?? b.lugar)),
   }
 }
