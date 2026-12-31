@@ -43,6 +43,9 @@ input::placeholder { color: #93a5a6; opacity: 1; }
 .bolha.minha { box-shadow: 0 0 0 3px #070b0b, 0 0 0 5px var(--creme); } .bolha.minha img { filter: none; } .bolha.foi { opacity: .45; } .bolha.ouvindo { animation: ouvir 1.2s ease-in-out infinite alternate; } @keyframes ouvir { from { opacity: .5; } }
 .bolha:not([data-apoios=""])::after { content: '+' attr(data-apoios); position: absolute; right: -7px; top: -5px; padding: 0 5px; border-radius: 9px; background: var(--ambar); color: #170800; font-size: 12px; line-height: 18px; }
 .bolhas .tocando { left: -32px; top: -32px; width: 64px; height: 64px; box-shadow: 0 0 0 3px #ff6a0a, 0 0 0 6px #070b0b; z-index: 3; pointer-events: none; }
+#pedir { width: 100%; }
+.festa #f, .festa #ok, body:not(.festa) #pedir { display: none; }
+.clima { display: flex; align-items: center; gap: 12px; padding: 14px 0 4px; font-size: 15px; color: #a9b8b8; } .clima div { flex: 1; display: flex; gap: 3px; } .clima i { flex: 1; height: 14px; background: rgba(255,190,120,.12); }
 #lista { width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(30,50,54,.28), 0 0 0 1px #071012, 0 3px 5px 1px rgba(0,0,0,.35); }
 /* janelas */
 dialog { margin: 12px auto auto; width: min(100% - 20px, 560px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 6px; padding: 16px 18px 20px; background: #15323a; color: var(--claro); box-shadow: 0 0 0 1px var(--borda), 0 20px 60px rgba(0,0,0,.6); } dialog::backdrop { background: rgba(5,7,8,.74); }
@@ -63,12 +66,14 @@ ul { list-style: none; padding: 0; } .item { display: flex; align-items: center;
     <p id="erro" role="alert"></p>
   </form>
   <div id="ok" role="status" hidden><p id="visor"></p><button type="button" id="mais">Depositar outra</button></div>
+  <button type="button" id="pedir">Colocar uma música</button>
   <section class="mostrador" aria-labelledby="t-onda"><h2 id="t-onda">Escolhe a hora que você quer que uma música toque</h2>
     <div id="onda"><div class="mar"><canvas aria-hidden="true"></canvas><div class="nomes" aria-hidden="true"></div><div class="bolhas"></div></div></div></section>
   <button type="button" id="lista">Playlist da noite</button>
 </main>
 <dialog id="d-hora" aria-labelledby="t-hora"><div class="topo"><h2 id="t-hora"></h2><button type="button" class="fechar">Fechar</button></div>
   <form id="busca" role="search"><input id="q" type="search" aria-labelledby="t-hora" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nome da música, artista ou link"></form>
+  <div id="clima"></div>
   <form id="quem" hidden><div class="item" id="escolhida"></div><div class="par"><input id="n2" aria-label="Seu nome" placeholder="Seu nome" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false"><button id="b2">Colocar</button></div></form>
   <p class="erro" id="erro2" role="alert"></p><ul id="achados" aria-live="polite"></ul></dialog>
 <dialog id="d-lista" aria-labelledby="t-lis"><div class="topo"><h2 id="t-lis">Playlist da noite</h2><button type="button" class="fechar">Fechar</button></div><p class="nota">Os horários são aproximados e mudam conforme os pedidos chegam.</p><ul></ul></dialog>
@@ -114,6 +119,8 @@ function pedidos() {
   return l
 }
 function pintar() {
+  // na festa ninguém deposita playlist: a página passa a receber uma música por vez
+  if (document.activeElement !== $('#t') && !$('#b').disabled) { const f = !!N?.festa; document.body.classList.toggle('festa', f); $('h1').textContent = f ? 'Coloca sua música na noite' : 'Deposite sua playlist neste guichê' }
   for (const m of minhas) { const f = N?.feitos?.[m.id]; if (f && !m.visto) { m.visto = true; lembra.por('minhas', JSON.stringify(minhas)); if (f.erro) recado(`${m.titulo}: ${f.erro}`); else if (f.apoio) recado(`${m.titulo} já estava na noite. Seu pedido virou apoio.`) } }
   onda.pintar({ noite: N?.noite ?? PADRAO, festa: !!N?.festa, atual: N?.atual ?? null, dj: N?.dj ?? [], tocadas: N?.tocadas ?? [], pedidos: pedidos(), eu: 'eu', hora: Date.now(), chegou: performance.now() }); if ($('#d-lista').open) listar()
 }
@@ -122,23 +129,26 @@ async function buscarNoite() {
 }
 pintar(); buscarNoite(); setInterval(buscarNoite, 60000); document.addEventListener('visibilitychange', buscarNoite)
 for (const d of document.querySelectorAll('dialog')) { d.querySelector('.fechar').onclick = () => d.close(); d.onclick = e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) d.close() } } }
+const naNoite = m => el('li', { className: 'item' }, el('time', { textContent: perto(m.t ?? m.lugar) }), el('img', { src: m.capa ?? capa(m.video), alt: '', loading: 'lazy' }), el('div', {}, el('strong', { textContent: m.titulo }), el('span', { textContent: m.artista + (m.dono === 'eu' ? ' · sua' : '') })))
 function listar() {
   const l = [...pedidos(), ...(N?.dj ?? []).map(m => ({ video: m.v, titulo: m.n, artista: m.a, t: m.t }))].filter(m => m.t ?? m.lugar).sort((a, b) => (a.t ?? a.lugar) - (b.t ?? b.lugar))
-  $('#d-lista ul').replaceChildren(...l.map(m => el('li', { className: 'item' }, el('time', { textContent: perto(m.t ?? m.lugar) }), el('img', { src: m.capa ?? capa(m.video), alt: '', loading: 'lazy' }), el('div', {}, el('strong', { textContent: m.titulo }), el('span', { textContent: m.artista + (m.dono === 'eu' ? ' · sua' : '') })))), ...(l.length ? [] : [el('li', { className: 'nota', textContent: 'A playlist aparece aqui quando a jukebox ligar.' })]))
+  $('#d-lista ul').replaceChildren(...l.map(naNoite), ...(l.length ? [] : [el('li', { className: 'nota', textContent: 'A playlist aparece aqui quando a jukebox ligar.' })]))
 }
 $('#lista').onclick = () => { listar(); $('#d-lista').showModal() }
 
 // ---------- escolher a hora e a música ----------
 let vez = 0, pausa, escolhida = null
-function perguntar(t) { momento = t; vez++; escolhida = null; $('#t-hora').textContent = `O que toca às ${perto(t)}?`; $('#q').value = ''; $('#erro2').textContent = ''; $('#busca').hidden = false; $('#quem').hidden = true; $('#achados').replaceChildren(); $('#d-hora').showModal(); $('#q').focus() }
-$('#d-hora').addEventListener('close', () => onda.apagar())
+// com hora, mostra a vibe dela e as músicas em volta; sem hora, a música vai para a fila e o DJ acha o lugar
+function emVolta() { const l = momento ? onda.vizinhas(momento) : []; $('#achados').replaceChildren(...(l.length ? [el('li', { className: 'nota', textContent: 'Perto dessa hora' }), ...l.map(naNoite)] : [])) }
+function perguntar(t = null) { momento = t; vez++; escolhida = null; $('#t-hora').textContent = t ? `O que toca às ${perto(t)}?` : 'Que música você quer?'; $('#clima').replaceChildren(...(t ? [onda.clima(t)] : [])); $('#q').value = ''; $('#erro2').textContent = ''; $('#busca').hidden = false; $('#quem').hidden = true; emVolta(); $('#d-hora').showModal(); $('#q').focus() }
+$('#pedir').onclick = () => perguntar(); $('#d-hora').addEventListener('close', () => onda.apagar())
 $('#q').oninput = () => { clearTimeout(pausa); pausa = setTimeout(procurar, 450) }; $('#busca').onsubmit = e => { e.preventDefault(); clearTimeout(pausa); procurar(); $('#q').blur() }
 const LISA = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#22160a"/><path d="M20 34V15l14-3v18" fill="none" stroke="#ffb35c" stroke-width="3"/><circle cx="16.5" cy="34" r="4" fill="#ffb35c"/><circle cx="30.5" cy="30" r="4" fill="#ffb35c"/></svg>')
 const linha = m => [el('img', { src: m.capa ?? LISA, alt: '' }), el('div', {}, el('strong', { textContent: m.titulo }), el('span', { textContent: m.artista }))], opcao = m => el('li', {}, el('button', { type: 'button', className: 'item', onclick: () => pegar(m) }, ...linha(m)))
 async function procurar() {
-  const t = $('#q').value.trim(), n = ++vez, L = $('#achados'); if (t.length < 2) return L.replaceChildren()
+  const t = $('#q').value.trim(), n = ++vez, L = $('#achados'); if (t.length < 2) return emVolta()
   if (/^https?:\/\//i.test(t)) return L.replaceChildren(/youtube\.com|youtu\.be|open\.spotify\.com|spotify\.link/i.test(t) ? opcao({ titulo: 'Usar este link', artista: t, texto: t, nome: 'Seu link', capa: (i => i && capa(i))(t.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]) || undefined }) : el('li', { className: 'nota', textContent: 'Esse link eu não consigo ler. Manda um do Spotify ou do YouTube.' }))
-  const livre = opcao({ titulo: `Pedir “${t}”`, artista: 'do jeito que está escrito', texto: t, nome: t }); if (!L.children.length) L.replaceChildren(el('li', { className: 'nota', textContent: 'Buscando…' }))
+  const livre = opcao({ titulo: `Pedir “${t}”`, artista: 'do jeito que está escrito', texto: t, nome: t }); if (!L.querySelector('button')) L.replaceChildren(el('li', { className: 'nota', textContent: 'Buscando…' }))
   let l = []; try { const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(t)}&entity=song&country=BR&limit=12`, { signal: AbortSignal.timeout?.(8000) }); l = (await r.json()).results ?? [] } catch {}
   if (n !== vez) return; const ja = new Set(); L.replaceChildren(...l.map(x => ({ titulo: x.trackName, artista: x.artistName, capa: x.artworkUrl100?.replace('100x100', '200x200') })).filter(m => { const k = (m.titulo + m.artista).toLowerCase(); return m.titulo && !ja.has(k) && ja.add(k) }).map(opcao), livre)
 }
@@ -150,7 +160,7 @@ $('#quem').onsubmit = e => { e.preventDefault(); const n = $('#n2').value.trim()
 let indo = false
 async function colocar() {
   if (indo) return; indo = true; $('#b2').disabled = true; $('#d-hora').setAttribute('aria-busy', 'true')
-  try { const m = escolhida, t = momento, id = await depositar({ nome: lembra.ler('nome'), texto: m.texto, momento: t }); minhas.push({ id, momento: t, titulo: m.titulo, artista: m.artista, capa: m.capa ?? LISA }); minhas = minhas.slice(-60); lembra.por('minhas', JSON.stringify(minhas)); $('#d-hora').close(); pintar(); onda.focar(t); recado(`${m.titulo} vai tocar perto das ${perto(t)}.`) } catch (e) { $('#erro2').textContent = porque(e) }
+  try { const m = escolhida, t = momento, id = await depositar({ nome: lembra.ler('nome'), texto: m.texto, momento: t }); minhas.push({ id, momento: t, titulo: m.titulo, artista: m.artista, capa: m.capa ?? LISA }); minhas = minhas.slice(-60); lembra.por('minhas', JSON.stringify(minhas)); $('#d-hora').close(); pintar(); if (t) onda.focar(t); recado(t ? `${m.titulo} vai tocar perto das ${perto(t)}.` : `${m.titulo} foi para a fila. Daqui a pouco aparece a hora dela.`) } catch (e) { $('#erro2').textContent = porque(e) }
   indo = false; $('#b2').disabled = false; $('#d-hora').removeAttribute('aria-busy')
 }
 </script>
